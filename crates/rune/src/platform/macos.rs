@@ -242,9 +242,10 @@ impl Panel {
             // A retained launcher can lose its existing Space membership when a full-screen
             // Space exits. Move it to the Space where it takes keys instead of switching back
             // to the desktop Space that WindowServer may have kept as its only membership.
-            panel.panel.setCollectionBehavior(
-                panel.panel.collectionBehavior() | objc2_app_kit::NSWindowCollectionBehavior::MoveToActiveSpace,
-            );
+            let mut behavior = panel.panel.collectionBehavior();
+            behavior.remove(objc2_app_kit::NSWindowCollectionBehavior::CanJoinAllSpaces);
+            behavior.insert(objc2_app_kit::NSWindowCollectionBehavior::MoveToActiveSpace);
+            panel.panel.setCollectionBehavior(behavior);
         }
         Some(panel)
     }
