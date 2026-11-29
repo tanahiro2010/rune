@@ -1,0 +1,1 @@
+- macOS launchers move to the active Space when taking keys, so a stale Space association after leaving full screen does not send the launcher back to its desktop Space.

@@ -238,6 +238,14 @@ impl Panel {
         let mut native = native.clone();
         if let Some(exclude) = native.exclude_from_capture.take() { panel.set_capture_exclusion(exclude); }
         configure_native(&panel.panel, &native, wide_color);
+        if native.launcher && native.collection_behavior.is_none() {
+            // A retained launcher can lose its existing Space membership when a full-screen
+            // Space exits. Move it to the Space where it takes keys instead of switching back
+            // to the desktop Space that WindowServer may have kept as its only membership.
+            panel.panel.setCollectionBehavior(
+                panel.panel.collectionBehavior() | objc2_app_kit::NSWindowCollectionBehavior::MoveToActiveSpace,
+            );
+        }
         Some(panel)
     }
 
