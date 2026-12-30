@@ -41,6 +41,7 @@ impl Host {
         };
         record_reopen(&mut self.reopen, l, app.rt().host.fit_height());
         let scale_changed = (scale - app.rt().window_scale()).abs() > f32::EPSILON;
+        eprintln!("[654] on_moved old_scale={} new_scale={} old_viewport=({},{}) new_viewport=({},{}) early_return={}", app.rt().window_scale(), scale, app.rt().window_viewport().0, app.rt().window_viewport().1, l.config.width as f32 / scale, l.config.height as f32 / scale, !scale_changed);
         #[cfg(all(unix, not(target_os = "macos"), not(target_os = "ios"), not(target_os = "android")))]
         if !self.wayland && !scale_changed && chrome::sync_wm_state_core(app.rt_mut(), l) {
             if l.native.own_frame {
@@ -118,6 +119,7 @@ impl Host {
             app.rt_mut().settle_reveal();
         }
         if size.width == 0 || size.height == 0 {
+            eprintln!("[654] on_resized old_scale={} new_scale={} old_viewport=({},{}) new_viewport=({},{}) early_return=true size=({}, {})", app.rt().window_scale(), scale, app.rt().window_viewport().0, app.rt().window_viewport().1, l.config.width as f32 / scale, l.config.height as f32 / scale, size.width, size.height);
             self.secure_input.set(false);
             l.stop_pacing();
             l.presented = None;
@@ -152,6 +154,7 @@ impl Host {
         }
         let viewport = (l.config.width as f32 / scale, l.config.height as f32 / scale);
         if !resized && viewport == app.rt().window_viewport() && scale == app.rt().window_scale() {
+            eprintln!("[654] on_resized old_scale={} new_scale={} old_viewport=({},{}) new_viewport=({},{}) early_return=true size=({}, {})", app.rt().window_scale(), scale, app.rt().window_viewport().0, app.rt().window_viewport().1, viewport.0, viewport.1, size.width, size.height);
             if restored || origin_moved || app.rt().stale() || self.frame_hold.is_holding() {
                 l.request_redraw();
                 let _ = crate::window::frame_hold::step(&mut self.frame_hold, crate::window::FrameHoldEvent::Reset);
@@ -162,6 +165,7 @@ impl Host {
             }
             return;
         }
+        eprintln!("[654] on_resized old_scale={} new_scale={} old_viewport=({},{}) new_viewport=({},{}) early_return=false size=({}, {})", app.rt().window_scale(), scale, app.rt().window_viewport().0, app.rt().window_viewport().1, viewport.0, viewport.1, size.width, size.height);
         let asked = FrameMove::take_jump(&mut self.frame_move, viewport);
         if asked { app.rt_mut().step_viewport(viewport, scale) } else { app.rt_mut().set_viewport(viewport, scale) }
         // The user is dragging the edge. AppKit commits the new size when this returns,
@@ -200,6 +204,7 @@ impl Host {
         #[cfg(target_os = "macos")]
         if let Some(shadow) = &l.native.shadow { shadow.redraw(); }
         let scale = scale_factor as f32;
+        eprintln!("[654] scale_factor_changed old_scale={} new_scale={} old_viewport=({},{}) config_width={}", app.rt().window_scale(), scale, app.rt().window_viewport().0, app.rt().window_viewport().1, l.config.width);
         let size = l.window.inner_size();
         // Still the old scale's size for a normal window: Windows resizes it after this
         // event. A maximised or full-screen window is not resized by winit and already

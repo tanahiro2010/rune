@@ -475,6 +475,7 @@ impl Host {
         #[cfg(target_os = "macos")]
         {
             let _ = request.pointer;
+            eprintln!("[654] apply_placement runtime_scale={} window_scale={} viewport=({},{}) config_width={} set_width={}", self.app.rt().window_scale(), w.window.scale_factor(), self.app.rt().window_viewport().0, self.app.rt().window_viewport().1, w.config.width, self.app.rt().window_viewport().0);
             crate::platform::macos::place_window(&w.window, self.app.rt().window_viewport(), request);
         }
         #[cfg(not(target_os = "macos"))]

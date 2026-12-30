@@ -475,6 +475,7 @@ impl HostState {
             center,
             resize_drag: None,
         };
+        eprintln!("[654] fit_window runtime_scale={} viewport=({},{}) config_width={} set_width={} window_scale={}", scale, viewport.0, viewport.1, self.zoom.window.0, viewport.0, self.zoom.window_scale);
         self.window_frame = Some(self.window_frame.unwrap_or_default().merge(request));
     }
 
