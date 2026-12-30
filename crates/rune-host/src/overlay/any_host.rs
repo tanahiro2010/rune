@@ -470,7 +470,12 @@ impl AnyHost for OverlayHost {
             }
             _ => {}
         }
-        if !core.presence.shown() { return; }
+        if !core.presence.shown() {
+            if matches!(&event, WindowEvent::ScaleFactorChanged { .. }) {
+                core.route_window_input(app, event_loop, event, false);
+            }
+            return;
+        }
         #[cfg(all(
             unix,
             not(target_os = "macos"),

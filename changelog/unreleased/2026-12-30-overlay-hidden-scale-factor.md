@@ -1,0 +1,1 @@
+- Fix hidden overlays retaining a stale backing scale after a display scale change by applying scale, work-area, and redraw state updates while hidden before deferring drawing and input until shown.
